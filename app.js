@@ -107,12 +107,13 @@
     meta.textContent = role === "user" ? "You" : "Copilot";
     var bubble = document.createElement("div");
     bubble.className = "message-bubble";
-    bubble.textContent = content;
+    if (role === "assistant") bubble.innerHTML = renderMarkdown(content);
+    else bubble.textContent = content;
     body.appendChild(meta); body.appendChild(bubble);
     if (role === "assistant") {
       var avatar = document.createElement("div");
       avatar.className = "agent-avatar";
-      avatar.textContent = "CP";
+      avatar.innerHTML = '<span class="mini-logo"><i></i><i></i><i></i></span>';
       wrapper.appendChild(avatar); wrapper.appendChild(body);
     } else { wrapper.appendChild(body); }
     elements.messages.appendChild(wrapper);
@@ -179,7 +180,7 @@
   function addTypingIndicator() {
     var wrapper = document.createElement("div");
     wrapper.className = "message assistant typing";
-    wrapper.innerHTML = '<div class="agent-avatar">CP</div><div><div class="message-meta">Copilot</div><div class="message-bubble typing-bubble" aria-label="Copilot is typing"><span></span><span></span><span></span></div></div>';
+    wrapper.innerHTML = '<div class="agent-avatar"><span class="mini-logo"><i></i><i></i><i></i></span></div><div><div class="message-meta">Copilot</div><div class="message-bubble typing-bubble" aria-label="Copilot is typing"><span></span><span></span><span></span></div></div>';
     elements.messages.appendChild(wrapper);
     elements.messages.scrollTop = elements.messages.scrollHeight;
     return wrapper;
@@ -187,6 +188,71 @@
 
   function apiUrl(path) {
     return apiBase + path;
+  }
+
+  function renderMarkdown(value) {
+    var lines = String(value).split(/\r?\n/);
+    var html = "";
+    var paragraph = [];
+    var listType = null;
+
+    function closeParagraph() {
+      if (!paragraph.length) return;
+      html += "<p>" + paragraph.map(inlineMarkdown).join("<br>") + "</p>";
+      paragraph = [];
+    }
+
+    function closeList() {
+      if (listType) {
+        html += "</" + listType + ">";
+        listType = null;
+      }
+    }
+
+    lines.forEach(function (line) {
+      var heading = line.match(/^\s*(#{1,3})\s+(.+)$/);
+      var unordered = line.match(/^\s*[-*]\s+(.+)$/);
+      var ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (!line.trim()) {
+        closeParagraph();
+        closeList();
+      } else if (heading) {
+        closeParagraph();
+        closeList();
+        var level = heading[1].length;
+        html += "<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">";
+      } else if (unordered || ordered) {
+        closeParagraph();
+        var nextType = unordered ? "ul" : "ol";
+        if (listType !== nextType) {
+          closeList();
+          listType = nextType;
+          html += "<" + listType + ">";
+        }
+        html += "<li>" + inlineMarkdown((unordered || ordered)[1]) + "</li>";
+      } else {
+        closeList();
+        paragraph.push(line);
+      }
+    });
+    closeParagraph();
+    closeList();
+    return html;
+  }
+
+  function inlineMarkdown(value) {
+    var text = escapeHtml(value);
+    text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+    text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    text = text.replace(/(^|[^\*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+    return text;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+    });
   }
 
   function addFiles(event) {
