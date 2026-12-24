@@ -2,6 +2,8 @@
 
 A local, Revenue-focused chat interface for GitHub Copilot CLI. It automatically uses the repository's `.github/agents` and `.github/skills`, supports local conversations and file context, and keeps browser data on the user's device.
 
+![Revenue Companion interface](docs/revenue-companion.png)
+
 ## Run
 
 Run `node server.js` from this folder, then open `http://127.0.0.1:3210`. The server serves the UI and exposes a local bridge to the installed `copilot` command. Repository agents and skills are loaded automatically, and conversations are stored locally in the browser. The app requires this bridge and has no demo mode or alternate connection settings.
