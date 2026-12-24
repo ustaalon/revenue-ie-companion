@@ -147,7 +147,8 @@ function handleChat(body, response) {
 
 function serveStatic(request, response) {
   const pathName = request.url.split("?")[0];
-  const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/"
+  const isChatRoute = pathName.indexOf("/chat/") === 0;
+  const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/" || isChatRoute
     ? "/index.html"
     : pathName;
   const file = path.resolve(appRoot, "." + requested);

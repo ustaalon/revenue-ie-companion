@@ -33,6 +33,9 @@
       document.getElementById("file-input").click();
     });
     document.getElementById("file-input").addEventListener("change", addFiles);
+    elements.composer.addEventListener("dragover", handleDragOver);
+    elements.composer.addEventListener("dragleave", handleDragLeave);
+    elements.composer.addEventListener("drop", handleDrop);
     initialiseTheme();
     elements.settingsButton.addEventListener("click", showSettings);
     document.getElementById("back-to-chat").addEventListener("click", showChat);
@@ -83,8 +86,21 @@
   }
 
   function routeFromLocation() {
-    if (window.location.pathname === "/settings" || window.location.pathname === "/settings/") showSettings(false);
-    else showChat(false);
+    var path = window.location.pathname;
+    if (path === "/settings" || path === "/settings/") {
+      showSettings(false);
+      return;
+    }
+    var match = path.match(/^\/chat\/([^/]+)\/?$/);
+    if (match) {
+      var conversation = state.conversations.find(function (item) { return item.id === decodeURIComponent(match[1]); });
+      if (conversation) {
+        state.activeConversationId = conversation.id;
+        renderConversationList();
+        renderMessages();
+      }
+    }
+    showChat(false);
   }
 
   function renderMessages() {
@@ -104,7 +120,7 @@
     var body = document.createElement("div");
     var meta = document.createElement("div");
     meta.className = "message-meta";
-    meta.textContent = role === "user" ? "You" : "Copilot";
+    meta.textContent = role === "user" ? "You" : "Revenue Companion";
     var bubble = document.createElement("div");
     bubble.className = "message-bubble";
     if (role === "assistant") bubble.innerHTML = renderMarkdown(content);
@@ -113,7 +129,7 @@
     if (role === "assistant") {
       var avatar = document.createElement("div");
       avatar.className = "agent-avatar";
-      avatar.innerHTML = '<span class="mini-logo"><i></i><i></i><i></i></span>';
+      avatar.textContent = "RC";
       wrapper.appendChild(avatar); wrapper.appendChild(body);
     } else { wrapper.appendChild(body); }
     elements.messages.appendChild(wrapper);
@@ -135,6 +151,7 @@
     conversation.messages.push({ role: "user", content: content });
     if (conversation.title === "New conversation") conversation.title = content.slice(0, 42);
     saveState();
+    window.history.replaceState({}, "", conversationPath(conversation.id));
     var filesForRequest = attachments.slice();
     attachments = [];
     renderAttachments();
@@ -180,7 +197,7 @@
   function addTypingIndicator() {
     var wrapper = document.createElement("div");
     wrapper.className = "message assistant typing";
-    wrapper.innerHTML = '<div class="agent-avatar"><span class="mini-logo"><i></i><i></i><i></i></span></div><div><div class="message-meta">Copilot</div><div class="message-bubble typing-bubble" aria-label="Copilot is typing"><span></span><span></span><span></span></div></div>';
+    wrapper.innerHTML = '<div class="agent-avatar">RC</div><div><div class="message-meta">Revenue Companion</div><div class="message-bubble typing-bubble" aria-label="Revenue Companion is typing"><span></span><span></span><span></span></div></div>';
     elements.messages.appendChild(wrapper);
     elements.messages.scrollTop = elements.messages.scrollHeight;
     return wrapper;
@@ -256,7 +273,27 @@
   }
 
   function addFiles(event) {
-    var files = Array.prototype.slice.call(event.target.files || []);
+    addFileList(Array.prototype.slice.call(event.target.files || []));
+    event.target.value = "";
+  }
+
+  function handleDragOver(event) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    elements.composer.classList.add("drag-active");
+  }
+
+  function handleDragLeave(event) {
+    if (!elements.composer.contains(event.relatedTarget)) elements.composer.classList.remove("drag-active");
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    elements.composer.classList.remove("drag-active");
+    addFileList(Array.prototype.slice.call(event.dataTransfer.files || []));
+  }
+
+  function addFileList(files) {
     files.forEach(function (file) {
       if (file.size > 5 * 1024 * 1024) {
         window.alert(file.name + " is larger than 5 MB and was not attached.");
@@ -270,7 +307,6 @@
       };
       reader.readAsDataURL(file);
     });
-    event.target.value = "";
   }
 
   function renderAttachments() {
@@ -304,7 +340,7 @@
         state.activeConversationId = conversation.id;
         saveState();
         renderMessages();
-        showChat();
+        showChat(true);
       });
       elements.conversationList.appendChild(item);
     });
@@ -324,12 +360,16 @@
   }
   function showChat(navigate) {
     activateView("chat");
-    if (navigate !== false && window.location.pathname !== "/") window.history.pushState({}, "", "/");
+    if (navigate !== false) {
+      var path = currentConversation().messages.length ? conversationPath(currentConversation().id) : "/";
+      if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    }
   }
   function showSettings(navigate) {
     activateView("settings");
     if (navigate !== false && window.location.pathname !== "/settings/") window.history.pushState({}, "", "/settings/");
   }
+  function conversationPath(id) { return "/chat/" + encodeURIComponent(id) + "/"; }
   function saveState() {
     var persistedConversations = state.conversations.filter(function (conversation) { return conversation.messages.length > 0; });
     localStorage.setItem(storageKey, JSON.stringify({
