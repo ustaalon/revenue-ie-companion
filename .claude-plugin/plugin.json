@@ -1,0 +1,8 @@
+{
+  "name": "revenue-companion",
+  "description": "Use Revenue Companion through GitHub Copilot CLI with repository agents and skills loaded automatically.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Alon Albahari"
+  }
+}

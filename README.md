@@ -23,6 +23,54 @@ The browser sends:
 
 The local bridge loads the matching files from `.github/agents` and `.github/skills`, then passes the request to Copilot CLI. This UI does not contain credentials, call ROS, or expose secrets.
 
+## Example usage
+
+Start the app:
+
+```powershell
+node server.js
+```
+
+Then open `http://127.0.0.1:3210` and ask questions such as:
+
+> Help me organise the information I need before preparing my Irish Form 11. Do not ask for passwords or PPS numbers.
+
+You can add a local payslip or statement with **Add context**, or drag a file into the composer. Review any response against official Revenue guidance before acting.
+
+## MCP server
+
+Revenue Companion can run as a local [Model Context Protocol](https://modelcontextprotocol.io/) server over standard input/output:
+
+```powershell
+node mcp-server.js
+```
+
+The server exposes:
+
+- `revenue_chat` — ask a question with optional conversation history and repository context.
+- `revenue_list_context` — list the agents and skills loaded automatically.
+
+Example generic MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "revenue-companion": {
+      "command": "node",
+      "args": ["C:/path/to/revenue-ie-companion/mcp-server.js"]
+    }
+  }
+}
+```
+
+The MCP server starts Copilot CLI locally; it does not expose a public network endpoint.
+
+## Claude plugin
+
+The repository includes `.claude-plugin/plugin.json` and `.mcp.json`. Install or add the repository as a Claude plugin using your Claude client’s plugin workflow, then enable the `revenue-companion` MCP server. Claude will be able to call the same `revenue_chat` and `revenue_list_context` tools.
+
+Other MCP-capable AI clients can use the generic configuration above.
+
 ## Contributing
 
 1. Fork the repository and create a focused branch.
