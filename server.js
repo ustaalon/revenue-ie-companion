@@ -6,11 +6,8 @@ const { contextFiles, root, runCopilot } = require("./copilot-core");
 const port = Number(process.env.PORT || 3210);
 const maxBody = 50 * 1024 * 1024;
 const server = http.createServer((request, response) => {
-  setCors(response);
-
-  if (request.method === "OPTIONS") {
-    response.writeHead(204);
-    response.end();
+  if (!isLocalOrigin(request.headers.origin) || !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(request.headers.host || "")) {
+    sendJson(response, 403, { error: "Only local access is allowed." });
     return;
   }
 
@@ -52,8 +49,9 @@ function serveStatic(request, response) {
   const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/" || isChatRoute
     ? "/index.html"
     : pathName;
+  const allowed = ["/index.html", "/app.js", "/styles.css", "/icon.png"];
   const file = path.resolve(appRoot, "." + requested);
-  if (!file.startsWith(appRoot) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+  if (allowed.indexOf(requested) < 0 || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     sendJson(response, 404, { error: "Not found." });
     return;
   }
@@ -83,11 +81,8 @@ function readBody(request) {
   });
 }
 
-function setCors(response) {
-  response.setHeader("Access-Control-Allow-Origin", "*");
-  response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  response.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  response.setHeader("Access-Control-Allow-Private-Network", "true");
+function isLocalOrigin(origin) {
+  return !origin || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
 }
 
 function sendJson(response, status, payload) {
@@ -99,6 +94,5 @@ function contextLabel(relativePath) {
   const parts = relativePath.split("/");
   if (relativePath.startsWith(".github/agents/")) return parts[parts.length - 1].replace(".agent.md", "");
   if (relativePath.startsWith(".github/skills/")) return parts[parts.length - 2];
-  if (relativePath.startsWith("tools/")) return parts[parts.length - 2] + " README";
   return parts[parts.length - 1];
 }

@@ -80,9 +80,13 @@ Other MCP-capable AI clients can use the generic configuration above.
    ```powershell
    node --check app.js
    node --check server.js
+   node --check copilot-core.js
+   node --check mcp-server.js
    ```
 
-4. Open a pull request describing the change and how it was tested.
+4. Open a pull request using the pull request template and describe how it was tested.
+
+Developer agents `code-reviewer` and `principal-engineer` in `.github/agents/` can help review changes and plan designs when you use Copilot CLI in this repository. They are not loaded into the Revenue chat by default.
 
 Keep the app local-only, do not add credentials or personal tax information, and preserve the distinction between this unofficial tool and official Revenue services.
 
