@@ -75,14 +75,14 @@ Other MCP-capable AI clients can use the generic configuration above.
 
 1. Fork the repository and create a focused branch.
 2. Make the smallest change that solves the issue.
-3. Validate JavaScript changes with:
+3. Validate your change with:
 
    ```powershell
-   node --check app.js
-   node --check server.js
-   node --check copilot-core.js
-   node --check mcp-server.js
+   npm run check
+   npm test
    ```
+
+   Tests use the built-in Node test runner (no dependencies) and run in CI on Linux and Windows via `.github/workflows/ci.yml`.
 
 4. Open a pull request using the pull request template and describe how it was tested.
 

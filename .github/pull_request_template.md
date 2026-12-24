@@ -11,10 +11,8 @@
 
 ## Validation
 
-- [ ] `node --check app.js`
-- [ ] `node --check server.js`
-- [ ] `node --check copilot-core.js`
-- [ ] `node --check mcp-server.js`
+- [ ] `npm run check`
+- [ ] `npm test`
 - [ ] Manually checked the UI (chat, settings, refresh on `/chat/<id>/` and `/settings/`)
 
 ## Privacy and safety

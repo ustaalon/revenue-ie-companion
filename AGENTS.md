@@ -17,4 +17,4 @@ Revenue Companion is an unofficial, local-only browser interface and MCP server 
 - Copilot bridge: `server.js` and shared execution in `copilot-core.js`.
 - MCP entrypoint: `mcp-server.js`.
 - Repository agents and skills live under `.github/`.
-- Validate JavaScript changes with `node --check app.js`, `node --check server.js`, `node --check copilot-core.js`, and `node --check mcp-server.js`.
+- Validate JavaScript changes with `npm run check` (runs `node --check` on `app.js`, `server.js`, `copilot-core.js`, and `mcp-server.js`) and `npm test` (Node built-in test runner, tests in `test/`).
