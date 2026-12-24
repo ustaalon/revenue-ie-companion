@@ -44,6 +44,8 @@ For bugs and feature requests, open an issue at [GitHub Issues](https://github.c
 
 For security concerns, do not open a public issue. Use GitHub's private security reporting for the repository or contact the maintainer privately.
 
+If Revenue Companion is useful, you can support development via [PayPal](https://paypal.me/ustaalon) or [Ko-fi](https://ko-fi.com/ustaalon).
+
 ## Disclaimer
 
 Revenue Companion is an unofficial community tool. Copilot responses can be inaccurate or incomplete; review official Revenue guidance and consult a qualified adviser before making filing or payment decisions.
