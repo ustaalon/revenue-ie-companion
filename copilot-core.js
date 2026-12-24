@@ -15,7 +15,8 @@ const contextFiles = [
   "README.md"
 ];
 
-function runCopilot(body, channel) {
+function runCopilot(body, channel, options) {
+  const spawnProcess = (options && options.spawn) || spawn;
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message) return Promise.reject(createError("A message is required.", 400));
 
@@ -65,7 +66,7 @@ function runCopilot(body, channel) {
   }
 
   return new Promise((resolve, reject) => {
-    const child = spawn("copilot", args, { cwd: root, windowsHide: true });
+    const child = spawnProcess("copilot", args, { cwd: root, windowsHide: true });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk.toString(); });
