@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <title>Revenue Companion</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="logo-dot"></span><span class="logo-dot"></span><span class="logo-dot"></span>
+        </div>
+        <div>
+          <strong>Revenue Companion</strong>
+        </div>
+      </div>
+
+      <button class="new-chat" id="new-chat" type="button">
+        <span aria-hidden="true">+</span> New chat
+      </button>
+
+      <div class="sidebar-section">
+        <div class="section-label">Workspace</div>
+        <button class="nav-item active" type="button" data-view="chat">
+          <span class="nav-icon">◈</span> Chat
+        </button>
+      </div>
+
+      <div class="sidebar-section conversation-section" id="recent-conversations-section">
+        <div class="section-label">Recent conversations</div>
+        <div id="conversation-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="settings-button" id="settings-button" type="button">
+          <span aria-hidden="true">⚙</span> Settings
+        </button>
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="view-title">Chat</strong></div>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <section class="view active" id="chat-view">
+        <div class="chat-layout">
+          <div class="chat-column">
+            <div class="chat-heading">
+              <div>
+                <div class="eyebrow">Irish Revenue workspace</div>
+                <h1>How can I help with your Revenue work?</h1>
+                <p>Ask about Form 11 preparation, ROS, year-end records, or employee shares.</p>
+              </div>
+            </div>
+
+            <div class="messages" id="messages" aria-live="polite"></div>
+
+            <form class="composer" id="composer">
+              <label class="sr-only" for="message-input">Message your agent</label>
+              <textarea id="message-input" rows="2" placeholder="Message Revenue Companion…" autocomplete="off"></textarea>
+              <div class="attachment-list" id="attachment-list"></div>
+              <div class="composer-footer">
+                <div class="composer-tools">
+                  <button class="tool-button" id="attach-context" type="button"><span>＋</span> Add context</button>
+                  <input id="file-input" type="file" multiple hidden>
+                  <span class="shortcut">Enter to send · Shift + Enter for new line</span>
+                </div>
+                <button class="send-button" type="submit" aria-label="Send message"><span>Send</span> ↑</button>
+              </div>
+            </form>
+            <p class="disclaimer">Agents can make mistakes. Review official Revenue guidance before acting. Never share passwords, PPS numbers, or payment details.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="view" id="settings-view">
+        <div class="settings-screen">
+          <div class="eyebrow">Revenue Companion</div>
+          <h1>Settings</h1>
+          <p>Choose how Revenue Companion should look on this device.</p>
+          <div class="settings-card">
+            <h2>Appearance</h2>
+            <p>Use light or dark mode, or follow your system preference.</p>
+            <div class="theme-options">
+              <button type="button" data-theme-choice="light">Light</button>
+              <button type="button" data-theme-choice="dark">Dark</button>
+              <button type="button" data-theme-choice="system">System</button>
+            </div>
+          </div>
+          <button class="secondary-button settings-back" id="back-to-chat" type="button">Back to chat</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
