@@ -1,35 +1,83 @@
-﻿{
-    "name":  "revenue-companion",
-    "version":  "1.0.0",
-    "description":  "Unofficial local chat UI and MCP server for GitHub Copilot CLI with Irish Revenue agents and skills.",
-    "license":  "MIT",
-    "engines":  {
-                    "node":  "\u003e=18"
-                },
-    "scripts":  {
-                    "start":  "node server.js",
-                    "mcp":  "node mcp-server.js",
-                    "check":  "node --check app.js \u0026\u0026 node --check server.js \u0026\u0026 node --check copilot-core.js \u0026\u0026 node --check mcp-server.js \u0026\u0026 node --check redact.js \u0026\u0026 node --check tools.js \u0026\u0026 node --check sw.js \u0026\u0026 node --check bin/revenue-companion.js",
-                    "test":  "node --test",
-                    "test:e2e":  "playwright test"
-                },
-    "devDependencies":  {
-                            "@axe-core/playwright":  "^4.14.1",
-                            "@playwright/test":  "^1.66.1"
-                        },
-    "bin":  {
-                "revenue-companion":  "bin/revenue-companion.js"
-            },
-    "files":  [
-                  "bin",
-                  "*.js",
-                  "index.html",
-                  "styles.css",
-                  "icon.png",
-                  "manifest.webmanifest",
-                  ".github/agents",
-                  ".github/skills",
-                  "README.md",
-                  "LICENSE"
-              ]
+{
+  "name": "revenue-companion",
+  "version": "1.0.0",
+  "description": "Unofficial local chat UI and MCP server for GitHub Copilot CLI with Irish Revenue agents and skills.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "mcp": "node mcp-server.js",
+    "check": "node --check app.js && node --check server.js && node --check copilot-core.js && node --check mcp-server.js && node --check redact.js && node --check tools.js && node --check sw.js && node --check bin/revenue-companion.js && node --check electron/main.js",
+    "test": "node --test",
+    "test:e2e": "playwright test",
+    "desktop": "electron .",
+    "desktop:pack": "electron-builder --dir",
+    "desktop:dist": "electron-builder"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "bin": {
+    "revenue-companion": "bin/revenue-companion.js"
+  },
+  "files": [
+    "bin",
+    "*.js",
+    "index.html",
+    "styles.css",
+    "icon.png",
+    "manifest.webmanifest",
+    ".github/agents",
+    ".github/skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "electron/main.js",
+  "build": {
+    "appId": "ie.revenuecompanion.app",
+    "productName": "Revenue Companion",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "server.js",
+      "copilot-core.js",
+      "mcp-server.js",
+      "redact.js",
+      "tools.js",
+      "sw.js",
+      "app.js",
+      "index.html",
+      "styles.css",
+      "icon.png",
+      "manifest.webmanifest",
+      "package.json",
+      ".github/agents/**",
+      ".github/skills/**",
+      "README.md"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
+  }
 }

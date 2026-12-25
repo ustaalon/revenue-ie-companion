@@ -25,3 +25,5 @@ Revenue Companion is an unofficial, local-only browser interface and MCP server 
 - Planner and calculators must never hard-code tax rates or deadlines.
 - `npm run check` also covers these files; update it when adding JS files.
 
+- Desktop shell: `electron/main.js` starts or reuses the local server and loads only `http://127.0.0.1:<port>/`; keep `asar: false` because Copilot CLI is run with the app folder as its working directory.
+

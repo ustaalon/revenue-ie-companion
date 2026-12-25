@@ -1,4 +1,4 @@
-# Revenue Companion
+﻿# Revenue Companion
 
 A local, Revenue-focused chat interface for GitHub Copilot CLI. It automatically uses the repository's `.github/agents` and `.github/skills`, supports local conversations and file context, and keeps browser data on the user's device.
 
@@ -47,8 +47,8 @@ node mcp-server.js
 
 The server exposes:
 
-- `revenue_chat` — ask a question with optional conversation history and repository context.
-- `revenue_list_context` — list the agents and skills loaded automatically.
+- `revenue_chat` â€” ask a question with optional conversation history and repository context.
+- `revenue_list_context` â€” list the agents and skills loaded automatically.
 
 Example generic MCP client configuration:
 
@@ -67,7 +67,7 @@ The MCP server starts Copilot CLI locally; it does not expose a public network e
 
 ## Claude plugin
 
-The repository includes `.claude-plugin/plugin.json` and `.mcp.json`. Install or add the repository as a Claude plugin using your Claude client’s plugin workflow, then enable the `revenue-companion` MCP server. Claude will be able to call the same `revenue_chat` and `revenue_list_context` tools.
+The repository includes `.claude-plugin/plugin.json` and `.mcp.json`. Install or add the repository as a Claude plugin using your Claude clientâ€™s plugin workflow, then enable the `revenue-companion` MCP server. Claude will be able to call the same `revenue_chat` and `revenue_list_context` tools.
 
 Other MCP-capable AI clients can use the generic configuration above.
 
@@ -80,6 +80,12 @@ Other MCP-capable AI clients can use the generic configuration above.
 - Planner (`/tools/`): checklist, your own dates, and a gain calculator. It ships no tax rates or deadlines; enter values you have verified on revenue.ie.
 - Shortcuts: `/` focus, `Alt+N` new chat, `?` help, `Esc` stop.
 - Settings: delete all local data and copy diagnostics (no conversation content).
+
+## Desktop app (Electron)
+
+Run `npm install`, then `npm run desktop` to open Revenue Companion in its own window. It starts the same local server on `127.0.0.1:3210` (or reuses one that is already running), loads only that local page, and opens external links in your default browser. Copilot CLI must be installed and signed in.
+
+To package it: `npm run desktop:pack` (unpacked app in `dist/win-unpacked`) or `npm run desktop:dist` (installer for the current OS). Builds are unsigned, so Windows SmartScreen or macOS Gatekeeper will warn. Only the Windows unpacked build has been tested.
 
 ## MCP install snippets
 
