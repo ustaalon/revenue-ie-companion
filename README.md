@@ -80,6 +80,7 @@ Other MCP-capable AI clients can use the generic configuration above.
    ```powershell
    npm run check
    npm test
+   npm run test:e2e   # Playwright UI tests; first run: npx playwright install chromium
    ```
 
    Tests use the built-in Node test runner (no dependencies) and run in CI on Linux and Windows via `.github/workflows/ci.yml`.

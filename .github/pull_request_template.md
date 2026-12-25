@@ -13,6 +13,7 @@
 
 - [ ] `npm run check`
 - [ ] `npm test`
+- [ ] `npm run test:e2e` (for UI changes)
 - [ ] Manually checked the UI (chat, settings, refresh on `/chat/<id>/` and `/settings/`)
 
 ## Privacy and safety
