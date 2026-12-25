@@ -81,6 +81,17 @@ Other MCP-capable AI clients can use the generic configuration above.
 - Shortcuts: `/` focus, `Alt+N` new chat, `?` help, `Esc` stop.
 - Settings: delete all local data and copy diagnostics (no conversation content).
 
+## Install from GitHub Packages
+
+`@ustaalon/revenue-companion` 1.0.0 is published to GitHub Packages. GitHub Packages requires authentication even for public packages: create a personal access token (classic) with `read:packages` and add this to your user `~/.npmrc`:
+
+```
+@ustaalon:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=YOUR_TOKEN
+```
+
+Then run it with `npx @ustaalon/revenue-companion` (or `npm install -g @ustaalon/revenue-companion` and `revenue-companion`). Copilot CLI must be installed and signed in. Keep the token out of the repository.
+
 ## Desktop app (Electron)
 
 Run `npm install`, then `npm run desktop` to open Revenue Companion in its own window. It starts the same local server on `127.0.0.1:3210` (or reuses one that is already running), loads only that local page, and opens external links in your default browser. Copilot CLI must be installed and signed in.

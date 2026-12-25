@@ -1,6 +1,8 @@
 ﻿# Changelog
 
-## Unreleased
+## 1.0.0
+
+- Published as `@ustaalon/revenue-companion` on GitHub Packages.
 
 - Streaming replies with a Stop button, Retry, Copy, and a Sources list built from links in the answer.
 - Warning dialog that offers to mask PPS numbers, IBANs, card numbers and passwords before sending.
