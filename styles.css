@@ -111,3 +111,38 @@ dialog .dialog-actions, dialog form > div:last-child { display: flex; flex-wrap:
   .main-content, .chat-layout { margin: 0; width: 100%; }
   .messages { overflow: visible !important; height: auto !important; }
 }
+
+/* Slim, unobtrusive scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(127, 140, 148, .45) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(127, 140, 148, .45); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(127, 140, 148, .8); background-clip: content-box; }
+*::-webkit-scrollbar-button { display: none; }
+
+/* Claude/Copilot-style chat: full-width scroll area, centred column, pinned composer */
+.chat-column:not(.empty) { padding: 0 0 14px; }
+.chat-column:not(.empty) .chat-heading { display: none; }
+.chat-column:not(.empty) .messages { max-width: none; margin: 0; padding: 8px clamp(16px, 4vw, 48px) 24px; }
+.chat-column:not(.empty) .message { max-width: 780px; margin: 22px auto; }
+.chat-column:not(.empty) .message.user { justify-content: flex-end; }
+.chat-column:not(.empty) .composer { max-width: 780px; width: calc(100% - 32px); }
+.chat-column:not(.empty) .disclaimer { max-width: 780px; margin: 8px auto 0; padding: 0 16px; text-align: center; }
+.message.assistant .message-bubble { background: transparent; box-shadow: none; padding: 2px 0; max-width: none; color: var(--ink); }
+.message.assistant > div:last-child { min-width: 0; flex: 1; }
+.chat-column:not(.empty) .composer { box-shadow: 0 2px 14px rgba(26, 36, 64, .12); }
+
+/* Alignment: consistent topbar controls and composer footer */
+.topbar { gap: 12px; }
+.topbar-actions { gap: 8px; }
+.topbar-actions .tax-year, .topbar-actions .tool-button { height: 34px; box-sizing: border-box; display: inline-flex; align-items: center; font: inherit; font-size: .82rem; line-height: 1; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.topbar-actions .tax-year { padding-right: 8px; }
+.topbar-actions .tool-button { cursor: pointer; }
+.topbar-actions .tool-button:hover { border-color: var(--navy); }
+#show-shortcuts { width: 34px; padding: 0; justify-content: center; }
+.composer textarea { padding-left: 14px; }
+.composer-footer { padding: 0 6px 2px 6px; align-items: center; }
+.composer-tools .tool-button { padding-left: 8px; }
+.starter-prompts { justify-content: center; }
+.starter-prompts button { font-size: .88rem; padding: 7px 14px; }
+.chat-column:not(.empty) .chat-heading { display: none; }

@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 ## Unreleased
 
@@ -8,6 +8,7 @@
 - Conversation search, rename, delete, Markdown export, and print/PDF.
 - Planner view with a document checklist, your own dates, and a rate-free gain calculator.
 - Keyboard shortcuts, mobile drawer, PWA manifest, delete-all-data and diagnostics in Settings.
+- Electron desktop app (`npm run desktop`, `desktop:pack`, `desktop:dist`) and a slimmer Claude-style chat layout and scrollbar.
 - `revenue-companion` bin entry, `HOST` env var, and an untested example Dockerfile.
 
 ## 1.0.0
