@@ -1,5 +1,5 @@
 {
-  "name": "revenue-companion",
+  "name": "@ustaalon/revenue-companion",
   "version": "1.0.0",
   "description": "Unofficial local chat UI and MCP server for GitHub Copilot CLI with Irish Revenue agents and skills.",
   "license": "MIT",
@@ -27,7 +27,14 @@
   },
   "files": [
     "bin",
-    "*.js",
+    "electron",
+    "server.js",
+    "copilot-core.js",
+    "mcp-server.js",
+    "redact.js",
+    "tools.js",
+    "sw.js",
+    "app.js",
     "index.html",
     "styles.css",
     "icon.png",
@@ -79,5 +86,23 @@
         "AppImage"
       ]
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ustaalon/revenue-ie-companion.git"
+  },
+  "homepage": "https://github.com/ustaalon/revenue-ie-companion#readme",
+  "bugs": {
+    "url": "https://github.com/ustaalon/revenue-ie-companion/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "revenue",
+    "ireland",
+    "copilot",
+    "mcp",
+    "tax"
+  ]
 }
