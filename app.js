@@ -6,6 +6,7 @@
   var state = loadState();
   var attachments = [];
   var pending = false;
+  var currentController = null;
   var elements = {
     messages: document.getElementById("messages"),
     composer: document.getElementById("composer"),
@@ -48,6 +49,97 @@
     });
     routeFromLocation();
     checkHealth();
+    bindFeatures();
+  }
+
+  function bindFeatures() {
+    document.getElementById("stop-button").addEventListener("click", stopGeneration);
+    document.getElementById("conversation-search").addEventListener("input", renderConversationList);
+    document.getElementById("starter-prompts").addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-prompt]");
+      if (!button) return;
+      elements.input.value = button.dataset.prompt;
+      elements.input.focus();
+    });
+    document.getElementById("export-chat").addEventListener("click", exportConversation);
+    document.getElementById("print-chat").addEventListener("click", function () { window.print(); });
+    document.getElementById("show-shortcuts").addEventListener("click", function () { openDialog("shortcuts-dialog"); });
+    document.getElementById("menu-toggle").addEventListener("click", function () {
+      var open = document.body.classList.toggle("menu-open");
+      document.getElementById("menu-toggle").setAttribute("aria-expanded", String(open));
+    });
+    document.getElementById("clear-data").addEventListener("click", clearAllData);
+    document.getElementById("copy-diagnostics").addEventListener("click", copyDiagnostics);
+    document.addEventListener("keydown", handleShortcut);
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    }
+  }
+
+  function closeMenu() {
+    document.body.classList.remove("menu-open");
+    document.getElementById("menu-toggle").setAttribute("aria-expanded", "false");
+  }
+
+  function openDialog(id) {
+    var dialog = document.getElementById(id);
+    if (dialog && typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+  }
+
+  function handleShortcut(event) {
+    var tag = (event.target && event.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || (event.target && event.target.isContentEditable);
+    if (event.key === "Escape" && pending) { stopGeneration(); return; }
+    if (event.altKey && event.key.toLowerCase() === "n") { event.preventDefault(); newConversation(); elements.input.focus(); return; }
+    if (typing || event.ctrlKey || event.metaKey) return;
+    if (event.key === "/") { event.preventDefault(); showChat(); elements.input.focus(); }
+    if (event.key === "?") { event.preventDefault(); openDialog("shortcuts-dialog"); }
+  }
+
+  function setStatus(text) {
+    var status = document.getElementById("settings-status");
+    if (status) status.textContent = text;
+  }
+
+  function clearAllData() {
+    if (!window.confirm("Delete all conversations, planner entries, and settings stored in this browser?")) return;
+    Object.keys(localStorage).forEach(function (key) {
+      if (key === storageKey || key === "revenue-tax-desk-theme" || key.indexOf("revenue-companion-") === 0) localStorage.removeItem(key);
+    });
+    window.location.assign("/");
+  }
+
+  function copyDiagnostics() {
+    fetch(apiUrl("/api/health")).then(function (response) { return response.json(); }).catch(function () { return {}; }).then(function (health) {
+      var report = JSON.stringify({
+        app: "Revenue Companion",
+        version: health.version || "unknown",
+        copilotCliFound: health.copilot,
+        conversations: state.conversations.filter(function (item) { return item.messages.length; }).length,
+        theme: document.documentElement.dataset.theme,
+        userAgent: navigator.userAgent
+      }, null, 2);
+      var done = function () { setStatus("Diagnostics copied. They contain no conversation content."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(report).then(done, function () { setStatus(report); });
+      else setStatus(report);
+    });
+  }
+
+  function exportConversation() {
+    var conversation = currentConversation();
+    if (!conversation.messages.length) return;
+    var lines = ["# " + conversation.title, "", "_Exported from Revenue Companion. Not official Revenue advice._", ""];
+    conversation.messages.forEach(function (message) {
+      lines.push("## " + (message.role === "user" ? "You" : "Revenue Companion"), "", message.content, "");
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = (conversation.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "conversation") + ".md";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
   }
 
   function checkHealth() {
@@ -83,22 +175,36 @@
     document.querySelectorAll(".nav-item").forEach(function (button) {
       button.addEventListener("click", function () {
         var view = button.dataset.view;
+        if (view === "tools") { showTools(); return; }
         activateView(view);
         if (view === "chat" && window.location.pathname !== "/") window.history.pushState({}, "", "/");
+        closeMenu();
       });
     });
   }
 
   function activateView(view) {
+    var titles = { chat: "Chat", tools: "Planner", settings: "Settings" };
     document.querySelectorAll(".nav-item").forEach(function (item) { item.classList.toggle("active", item.dataset.view === view); });
     document.querySelectorAll(".view").forEach(function (item) { item.classList.toggle("active", item.id === view + "-view"); });
-    elements.viewTitle.textContent = view.charAt(0).toUpperCase() + view.slice(1);
+    elements.viewTitle.textContent = titles[view] || "Chat";
+    document.body.dataset.view = view;
+  }
+
+  function showTools(navigate) {
+    activateView("tools");
+    if (navigate !== false && window.location.pathname !== "/tools/") window.history.pushState({}, "", "/tools/");
+    closeMenu();
   }
 
   function routeFromLocation() {
     var path = window.location.pathname;
     if (path === "/settings" || path === "/settings/") {
       showSettings(false);
+      return;
+    }
+    if (path === "/tools" || path === "/tools/") {
+      showTools(false);
       return;
     }
     var match = path.match(/^\/chat\/([^/]+)\/?$/);
@@ -121,10 +227,13 @@
       return;
     }
     elements.chatColumn.classList.remove("empty");
-    conversation.messages.forEach(function (message) { addMessage(message.role, message.content, false); });
+    conversation.messages.forEach(function (message, index) {
+      addMessage(message.role, message.content, { isLast: index === conversation.messages.length - 1 });
+    });
   }
 
-  function addMessage(role, content, transient) {
+  function addMessage(role, content, options) {
+    options = options || {};
     var wrapper = document.createElement("div");
     wrapper.className = "message " + role;
     var body = document.createElement("div");
@@ -136,6 +245,7 @@
     if (role === "assistant") bubble.innerHTML = renderMarkdown(content);
     else bubble.textContent = content;
     body.appendChild(meta); body.appendChild(bubble);
+    if (role === "assistant" && !options.streaming) decorateAnswer(body, content, options.isLast);
     if (role === "assistant") {
       var avatar = document.createElement("div");
       avatar.className = "agent-avatar";
@@ -144,63 +254,180 @@
     } else { wrapper.appendChild(body); }
     elements.messages.appendChild(wrapper);
     elements.messages.scrollTop = elements.messages.scrollHeight;
-    if (transient) wrapper.dataset.welcome = "true";
+    return { wrapper: wrapper, bubble: bubble };
+  }
+
+  function extractLinks(content) {
+    var found = [];
+    (String(content).match(/https?:\/\/[^\s)\]>"'`]+/g) || []).forEach(function (raw) {
+      var cleaned = raw.replace(/[.,;:!?]+$/, "");
+      try {
+        var url = new URL(cleaned);
+        if ((url.protocol === "https:" || url.protocol === "http:") && found.indexOf(url.href) < 0) found.push(url.href);
+      } catch (error) { /* ignore malformed URLs */ }
+    });
+    return found.slice(0, 6);
+  }
+
+  function decorateAnswer(body, content, isLast) {
+    var links = extractLinks(content);
+    if (links.length) {
+      var sources = document.createElement("div");
+      sources.className = "message-sources";
+      var label = document.createElement("span");
+      label.textContent = "Sources:";
+      sources.appendChild(label);
+      links.forEach(function (href) {
+        var anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.textContent = new URL(href).hostname.replace(/^www\./, "") + new URL(href).pathname.replace(/\/$/, "").slice(0, 40);
+        sources.appendChild(anchor);
+      });
+      body.appendChild(sources);
+    }
+    var actions = document.createElement("div");
+    actions.className = "message-actions";
+    var copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(content).then(function () { copy.textContent = "Copied"; });
+    });
+    actions.appendChild(copy);
+    if (isLast) {
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Retry";
+      retry.addEventListener("click", retryLast);
+      actions.appendChild(retry);
+    }
+    body.appendChild(actions);
+    var note = document.createElement("p");
+    note.className = "answer-note";
+    note.textContent = "Unofficial guidance. Verify on revenue.ie before acting.";
+    body.appendChild(note);
   }
 
   async function sendMessage(event) {
     event.preventDefault();
     var content = elements.input.value.trim();
     if (!content || pending) return;
-    pending = true;
-    elements.input.value = "";
-    var welcome = elements.messages.querySelector("[data-welcome]");
-    if (welcome) welcome.remove();
-    elements.chatColumn.classList.remove("empty");
-    addMessage("user", content, false);
+    var sensitive = window.RevenueRedact ? window.RevenueRedact.types(content) : [];
+    if (!sensitive.length) { startSend(content, false); return; }
+    document.getElementById("redact-detail").textContent = "Your message appears to contain: " + sensitive.join(", ") + ".";
+    var dialog = document.getElementById("redact-dialog");
+    dialog.addEventListener("close", function handler() {
+      dialog.removeEventListener("close", handler);
+      if (dialog.returnValue === "mask") startSend(window.RevenueRedact.mask(content), false);
+      else if (dialog.returnValue === "send") startSend(content, false);
+    });
+    openDialog("redact-dialog");
+  }
+
+  function setPending(value) {
+    pending = value;
+    document.getElementById("stop-button").hidden = !value;
+    document.getElementById("send-button").hidden = value;
+  }
+
+  function retryLast() {
+    if (pending) return;
     var conversation = currentConversation();
-    conversation.messages.push({ role: "user", content: content });
-    if (conversation.title === "New conversation") conversation.title = content.slice(0, 42);
+    while (conversation.messages.length && conversation.messages[conversation.messages.length - 1].role === "assistant") conversation.messages.pop();
+    var last = conversation.messages[conversation.messages.length - 1];
+    if (!last) return;
     saveState();
-    window.history.replaceState({}, "", conversationPath(conversation.id));
+    renderMessages();
+    startSend(last.content, true);
+  }
+
+  function stopGeneration() {
+    if (currentController) currentController.abort();
+  }
+
+  async function startSend(content, isRetry) {
+    setPending(true);
+    var conversation = currentConversation();
+    if (!isRetry) {
+      elements.input.value = "";
+      elements.chatColumn.classList.remove("empty");
+      addMessage("user", content);
+      conversation.messages.push({ role: "user", content: content });
+      if (conversation.title === "New conversation") conversation.title = content.slice(0, 42);
+      saveState();
+      window.history.replaceState({}, "", conversationPath(conversation.id));
+    }
     var filesForRequest = attachments.slice();
     attachments = [];
     renderAttachments();
     var typing = addTypingIndicator();
-    var response = await requestResponse(content, filesForRequest);
+    var result = await streamResponse(content, filesForRequest, typing);
     typing.remove();
-    addMessage("assistant", response, false);
-    conversation.messages.push({ role: "assistant", content: response });
+    if (result.live) result.live.wrapper.remove();
+    addMessage("assistant", result.text, { isLast: true });
+    conversation.messages.push({ role: "assistant", content: result.text });
     saveState();
-    pending = false;
+    setPending(false);
   }
 
-  async function requestResponse(content, filesForRequest) {
+  async function streamResponse(content, filesForRequest, typing) {
+    var controller = new AbortController();
+    currentController = controller;
+    var partial = "";
+    var live = null;
     var requestBody = {
       message: content,
       history: currentConversation().messages,
       attachments: filesForRequest,
-      contextFiles: state.contextFiles
+      contextFiles: state.contextFiles,
+      taxYear: window.RevenueTools ? window.RevenueTools.getTaxYear() : ""
     };
-    var endpoints = [apiUrl("/api/chat")];
-    var lastError;
-    for (var index = 0; index < endpoints.length; index += 1) {
-      try {
-        var response = await fetch(endpoints[index], {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(requestBody)
-        });
-        if (!response.ok) {
-          var errorPayload = await response.json().catch(function () { return {}; });
-          throw new Error(errorPayload.error || "Copilot CLI returned HTTP " + response.status);
-        }
-        var payload = await response.json();
-        return payload.reply || payload.message || "Copilot CLI returned no reply.";
-      } catch (error) {
-        lastError = error;
-      }
+    function showPartial(text) {
+      partial += text;
+      if (!live) { typing.remove(); live = addMessage("assistant", "", { streaming: true }); }
+      live.bubble.innerHTML = renderMarkdown(partial);
+      elements.messages.scrollTop = elements.messages.scrollHeight;
     }
-    return "Copilot CLI request failed: " + (lastError ? lastError.message : "unknown browser connection error") + ". Open http://127.0.0.1:3210 and try again.";
+    try {
+      var response = await fetch(apiUrl("/api/chat/stream"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+        signal: controller.signal
+      });
+      if (!response.ok || !response.body) {
+        var errorPayload = await response.json().catch(function () { return {}; });
+        throw new Error(errorPayload.error || "Copilot CLI returned HTTP " + response.status);
+      }
+      var reader = response.body.getReader();
+      var decoder = new TextDecoder();
+      var buffer = "";
+      var finalReply = null;
+      while (true) {
+        var step = await reader.read();
+        if (step.done) break;
+        buffer += decoder.decode(step.value, { stream: true });
+        var lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (var i = 0; i < lines.length; i += 1) {
+          if (!lines[i].trim()) continue;
+          var event = JSON.parse(lines[i]);
+          if (event.type === "chunk") showPartial(event.text);
+          else if (event.type === "done") finalReply = event.reply;
+          else if (event.type === "error") throw new Error(event.error);
+        }
+      }
+      return { text: finalReply || partial || "Copilot CLI returned no reply.", live: live };
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return { text: (partial ? partial.trim() + "\n\n" : "") + "_(Generation stopped.)_", live: live };
+      }
+      return { text: "Copilot CLI request failed: " + error.message + ". Open http://127.0.0.1:3210 and try again.", live: live };
+    } finally {
+      currentController = null;
+    }
   }
 
   function addTypingIndicator() {
@@ -343,9 +570,16 @@
 
   function renderConversationList() {
     elements.conversationList.innerHTML = "";
-    var savedConversations = state.conversations.filter(function (conversation) { return conversation.messages.length > 0; });
-    elements.recentConversationsSection.hidden = savedConversations.length === 0;
+    var query = (document.getElementById("conversation-search").value || "").trim().toLowerCase();
+    var savedConversations = state.conversations.filter(function (conversation) {
+      if (!conversation.messages.length) return false;
+      if (!query) return true;
+      return conversation.title.toLowerCase().indexOf(query) >= 0 || conversation.messages.some(function (message) { return message.content.toLowerCase().indexOf(query) >= 0; });
+    });
+    elements.recentConversationsSection.hidden = state.conversations.every(function (conversation) { return !conversation.messages.length; });
     savedConversations.slice().reverse().forEach(function (conversation) {
+      var row = document.createElement("div");
+      row.className = "conversation-row";
       var item = document.createElement("button");
       item.type = "button";
       item.className = "conversation-item" + (conversation.id === state.activeConversationId ? " active" : "");
@@ -358,8 +592,37 @@
         saveState();
         renderMessages();
         showChat(true);
+        closeMenu();
       });
-      elements.conversationList.appendChild(item);
+      var rename = document.createElement("button");
+      rename.type = "button";
+      rename.className = "icon-action";
+      rename.setAttribute("aria-label", "Rename " + conversation.title);
+      rename.textContent = "✎";
+      rename.addEventListener("click", function () {
+        var title = window.prompt("Rename conversation", conversation.title);
+        if (title && title.trim()) { conversation.title = title.trim().slice(0, 80); saveState(); }
+      });
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon-action";
+      remove.setAttribute("aria-label", "Delete " + conversation.title);
+      remove.textContent = "🗑";
+      remove.addEventListener("click", function () {
+        if (!window.confirm("Delete this conversation?")) return;
+        state.conversations = state.conversations.filter(function (other) { return other !== conversation; });
+        if (!state.conversations.length) state.conversations.push(createConversation());
+        if (state.activeConversationId === conversation.id) {
+          state.activeConversationId = state.conversations[state.conversations.length - 1].id;
+          renderMessages();
+          window.history.replaceState({}, "", "/");
+        }
+        saveState();
+      });
+      row.appendChild(item);
+      row.appendChild(rename);
+      row.appendChild(remove);
+      elements.conversationList.appendChild(row);
     });
   }
 

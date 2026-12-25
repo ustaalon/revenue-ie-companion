@@ -18,3 +18,10 @@ Revenue Companion is an unofficial, local-only browser interface and MCP server 
 - MCP entrypoint: `mcp-server.js`.
 - Repository agents and skills live under `.github/`.
 - Validate JavaScript changes with `npm run check` (runs `node --check` on `app.js`, `server.js`, `copilot-core.js`, and `mcp-server.js`) and `npm test` (Node built-in test runner, tests in `test/`). UI changes should also pass `npm run test:e2e` (Playwright, specs in `e2e/`, includes accessibility checks).
+
+## Also
+
+- Front-end scripts: `redact.js` (sensitive-data detection), `tools.js` (planner), `sw.js` (service worker). Chat uses the `/api/chat/stream` NDJSON endpoint.
+- Planner and calculators must never hard-code tax rates or deadlines.
+- `npm run check` also covers these files; update it when adding JS files.
+

@@ -6,6 +6,7 @@ const appRoot = path.resolve(__dirname);
 const { contextFiles, root, runCopilot } = require("./copilot-core");
 const port = Number(process.env.PORT || 3210);
 const maxBody = 50 * 1024 * 1024;
+const packageVersion = require("./package.json").version;
 const server = http.createServer((request, response) => {
   if (!isLocalOrigin(request.headers.origin) || !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(request.headers.host || "")) {
     sendJson(response, 403, { error: "Only local access is allowed." });
@@ -13,7 +14,14 @@ const server = http.createServer((request, response) => {
   }
 
   if (request.method === "GET" && request.url === "/api/health") {
-    checkCopilot().then((copilot) => sendJson(response, 200, { ok: true, copilot }));
+    checkCopilot().then((copilot) => sendJson(response, 200, { ok: true, copilot, version: packageVersion }));
+    return;
+  }
+
+  if (request.method === "POST" && request.url === "/api/chat/stream") {
+    readBody(request)
+      .then((body) => handleChatStream(body, request, response))
+      .catch((error) => sendJson(response, 400, { error: error.message }));
     return;
   }
 
@@ -38,10 +46,22 @@ const server = http.createServer((request, response) => {
   serveStatic(request, response);
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Revenue Companion running at http://127.0.0.1:${port}`);
+const host = process.env.HOST || "127.0.0.1";
+server.listen(port, host, () => {
+  console.log(`Revenue Companion running at http://${host}:${port}`);
   console.log(`Copilot workspace: ${root}`);
 });
+
+// Streams newline-delimited JSON events; the client disconnecting cancels Copilot.
+function handleChatStream(body, request, response) {
+  const controller = new AbortController();
+  response.on("close", () => { if (!response.writableEnded) controller.abort(); });
+  response.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" });
+  const send = (event) => { if (!response.writableEnded) response.write(JSON.stringify(event) + "\n"); };
+  runCopilot(body, "UI", { signal: controller.signal, onData: (text) => send({ type: "chunk", text }) })
+    .then((reply) => { send({ type: "done", reply }); response.end(); })
+    .catch((error) => { send({ type: "error", error: error.message, status: error.statusCode || 502 }); response.end(); });
+}
 
 function handleChat(body, response) {
   runCopilot(body, "UI")
@@ -52,14 +72,18 @@ function handleChat(body, response) {
 const staticFiles = {
   "/index.html": { file: path.join(appRoot, "index.html"), type: "text/html" },
   "/app.js": { file: path.join(appRoot, "app.js"), type: "text/javascript" },
+  "/redact.js": { file: path.join(appRoot, "redact.js"), type: "text/javascript" },
+  "/tools.js": { file: path.join(appRoot, "tools.js"), type: "text/javascript" },
   "/styles.css": { file: path.join(appRoot, "styles.css"), type: "text/css" },
-  "/icon.png": { file: path.join(appRoot, "icon.png"), type: "image/png" }
+  "/icon.png": { file: path.join(appRoot, "icon.png"), type: "image/png" },
+  "/manifest.webmanifest": { file: path.join(appRoot, "manifest.webmanifest"), type: "application/manifest+json" },
+  "/sw.js": { file: path.join(appRoot, "sw.js"), type: "text/javascript" }
 };
 
 function serveStatic(request, response) {
   const pathName = request.url.split("?")[0];
   const isChatRoute = pathName.indexOf("/chat/") === 0;
-  const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/" || isChatRoute
+  const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/" || pathName === "/tools" || pathName === "/tools/" || isChatRoute
     ? "/index.html"
     : pathName;
   const entry = Object.prototype.hasOwnProperty.call(staticFiles, requested) ? staticFiles[requested] : null;
