@@ -1,0 +1,10 @@
+{
+  "name": "Revenue Companion",
+  "short_name": "Revenue",
+  "description": "Unofficial local chat interface for Irish Revenue topics using GitHub Copilot CLI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10191e",
+  "theme_color": "#025f63",
+  "icons": [{ "src": "/icon.png", "sizes": "any", "type": "image/png" }]
+}

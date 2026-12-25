@@ -49,9 +49,8 @@ test("prompt names the channel, includes the message, and loads default agents a
   const prompt = promptOf(fake.calls[0]);
   assert.match(prompt, /Revenue Companion MCP server/);
   assert.match(prompt, /What is Form 11\?/);
-  for (const file of contextFiles.filter((f) => f.startsWith(".github/"))) {
-    assert.ok(prompt.includes(`--- ${file} ---`), file);
-  }
+  assert.ok(prompt.includes("--- .github/agents/revenue-year-end-assistant.agent.md ---"));
+  assert.ok(!prompt.includes("--- .github/agents/vat-assistant.agent.md ---"));
 });
 
 test("ignores context files that are not on the allowlist", async () => {

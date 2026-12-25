@@ -6,12 +6,14 @@
   <meta name="theme-color" content="#111827">
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <title>Revenue Companion</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <span>RC</span>
@@ -30,10 +32,15 @@
         <button class="nav-item active" type="button" data-view="chat">
           <span class="nav-icon">◈</span> Chat
         </button>
+        <button class="nav-item" type="button" data-view="tools">
+          <span class="nav-icon">▤</span> Planner
+        </button>
       </div>
 
       <div class="sidebar-section conversation-section" id="recent-conversations-section">
         <div class="section-label">Recent conversations</div>
+        <label class="sr-only" for="conversation-search">Search conversations</label>
+        <input class="conversation-search" id="conversation-search" type="search" placeholder="Search chats" autocomplete="off">
         <div id="conversation-list"></div>
       </div>
 
@@ -47,8 +54,15 @@
 
     <main class="main-content" id="main">
       <div class="health-banner" id="health-banner" role="alert" hidden></div>      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
         <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="view-title">Chat</strong></div>
-        <div class="topbar-actions"></div>
+        <div class="topbar-actions">
+          <label class="sr-only" for="tax-year">Tax year</label>
+          <select class="tax-year" id="tax-year"></select>
+          <button class="tool-button" id="export-chat" type="button" title="Download this chat as Markdown">Export</button>
+          <button class="tool-button" id="print-chat" type="button" title="Print or save as PDF">Print</button>
+          <button class="tool-button" id="show-shortcuts" type="button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
+        </div>
       </header>
 
       <section class="view active" id="chat-view">
@@ -59,6 +73,13 @@
                 <div class="eyebrow">Irish Revenue workspace</div>
                 <h1>How can I help with your Revenue work?</h1>
                 <p>Ask about Form 11 preparation, ROS, year-end records, or employee shares.</p>
+                <div class="starter-prompts" id="starter-prompts">
+                  <button type="button" data-prompt="Create a year-end checklist for my Form 11 preparation.">Form 11 checklist</button>
+                  <button type="button" data-prompt="Explain how ESPP and RSU income and later share sales are reported in Ireland.">Employee shares</button>
+                  <button type="button" data-prompt="What records should I organise for rental income?">Rental income records</button>
+                  <button type="button" data-prompt="Help me prepare a schedule of capital gains disposals.">Capital gains schedule</button>
+                  <button type="button" data-prompt="Which PAYE tax credits and reliefs should I check?">PAYE credits</button>
+                </div>
               </div>
             </div>
 
@@ -75,12 +96,58 @@
                   <input id="file-input" type="file" multiple hidden>
                   <span class="shortcut">Enter to send · Shift + Enter for new line</span>
                 </div>
-                <button class="send-button" type="submit" aria-label="Send message"><span>Send</span> ↑</button>
+                <button class="stop-button" id="stop-button" type="button" hidden>Stop</button>
+                <button class="send-button" id="send-button" type="submit" aria-label="Send message"><span>Send</span> ↑</button>
               </div>
             </form>
             <p class="disclaimer">Agents can make mistakes. Review official Revenue guidance before acting. Never share passwords, PPS numbers, or payment details.</p>
           </div>
 
+        </div>
+      </section>
+
+      <section class="view" id="tools-view">
+        <div class="settings-screen tools-screen">
+          <div class="eyebrow">Stored on this device only</div>
+          <h1>Planner</h1>
+          <p>Track your own documents, dates, and a simple gain calculation. Nothing here is sent anywhere. Always confirm rates and deadlines on revenue.ie.</p>
+
+          <div class="settings-card" id="checklist-card">
+            <h2>Document checklist <span class="muted" id="checklist-year"></span></h2>
+            <p>Tick off what you have gathered for the selected tax year.</p>
+            <ul class="checklist" id="checklist"></ul>
+            <form class="inline-form" id="checklist-form">
+              <label class="sr-only" for="checklist-input">Add checklist item</label>
+              <input id="checklist-input" type="text" placeholder="Add an item" autocomplete="off" maxlength="120">
+              <button class="secondary-button" type="submit">Add</button>
+            </form>
+          </div>
+
+          <div class="settings-card" id="deadlines-card">
+            <h2>My dates</h2>
+            <p>Add dates you have verified on <a href="https://www.revenue.ie/" target="_blank" rel="noopener noreferrer">revenue.ie</a>. This app does not supply deadlines.</p>
+            <ul class="checklist" id="deadline-list"></ul>
+            <form class="inline-form" id="deadline-form">
+              <label class="sr-only" for="deadline-title">Date description</label>
+              <input id="deadline-title" type="text" placeholder="What is due" autocomplete="off" maxlength="120" required>
+              <label class="sr-only" for="deadline-date">Due date</label>
+              <input id="deadline-date" type="date" required>
+              <button class="secondary-button" type="submit">Add</button>
+            </form>
+          </div>
+
+          <div class="settings-card" id="calculator-card">
+            <h2>Gain calculator</h2>
+            <p>Proceeds minus cost minus expenses. Enter the rate and any exemption yourself from the current Revenue page.</p>
+            <form class="calc-grid" id="calc-form">
+              <label>Proceeds <input id="calc-proceeds" type="number" step="0.01" min="0" value="0"></label>
+              <label>Cost <input id="calc-cost" type="number" step="0.01" min="0" value="0"></label>
+              <label>Expenses <input id="calc-expenses" type="number" step="0.01" min="0" value="0"></label>
+              <label>Exemption <input id="calc-exemption" type="number" step="0.01" min="0" value="0"></label>
+              <label>Rate (%) <input id="calc-rate" type="number" step="0.01" min="0" max="100" value="0"></label>
+            </form>
+            <div class="calc-result" id="calc-result" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
@@ -99,6 +166,15 @@
             </div>
           </div>
           <div class="settings-card">
+            <h2>Privacy and data</h2>
+            <p>Conversations, your planner, and settings are stored in this browser only. Messages are sent to GitHub Copilot CLI on this computer. Possible PPS numbers, IBANs, card numbers and passwords are flagged before sending.</p>
+            <div class="support-options">
+              <button class="secondary-button" id="clear-data" type="button">Delete all local data</button>
+              <button class="secondary-button" id="copy-diagnostics" type="button">Copy diagnostics</button>
+            </div>
+            <p class="status-line" id="settings-status" role="status"></p>
+          </div>
+          <div class="settings-card">
             <h2>Support the project</h2>
             <p>If Revenue Companion is useful, you can support its continued development.</p>
             <div class="support-options">
@@ -113,6 +189,35 @@
     </main>
   </div>
 
+  <dialog id="redact-dialog" aria-labelledby="redact-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="redact-title">Possible sensitive data</h2>
+      <p id="redact-detail"></p>
+      <p>Revenue Companion never needs these. Mask them before sending?</p>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="redact-cancel" value="cancel">Edit message</button>
+        <button class="secondary-button" id="redact-send" value="send">Send anyway</button>
+        <button class="primary-button" id="redact-mask" value="mask" autofocus>Mask and send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <ul class="shortcut-list">
+        <li><kbd>/</kbd> Focus the message box</li>
+        <li><kbd>Alt</kbd> + <kbd>N</kbd> New chat</li>
+        <li><kbd>Enter</kbd> Send, <kbd>Shift</kbd> + <kbd>Enter</kbd> new line</li>
+        <li><kbd>Esc</kbd> Stop generating or close a dialog</li>
+        <li><kbd>?</kbd> Show this list</li>
+      </ul>
+      <div class="dialog-actions"><button class="primary-button" value="close">Close</button></div>
+    </form>
+  </dialog>
+
+  <script src="/redact.js"></script>
+  <script src="/tools.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

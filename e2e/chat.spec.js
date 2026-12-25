@@ -1,8 +1,11 @@
-const { test, expect } = require("@playwright/test");
+﻿const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
 const mockReply = (page, reply = "Here is **guidance**:\n\n- Step one\n- Step two") =>
-  page.route("**/api/chat", (route) => route.fulfill({ json: { reply } }));
+  page.route("**/api/chat/stream", (route) => route.fulfill({
+    contentType: "application/x-ndjson",
+    body: JSON.stringify({ type: "chunk", text: reply }) + "\n" + JSON.stringify({ type: "done", reply }) + "\n"
+  }));
 
 test("empty state shows the brand and hides recent conversations", async ({ page }) => {
   await page.goto("/");
@@ -67,7 +70,7 @@ test("new chat starts empty and keeps the previous chat listed", async ({ page }
 });
 
 test("shows a friendly message when the request fails", async ({ page }) => {
-  await page.route("**/api/chat", (route) => route.fulfill({ status: 502, json: { error: "not signed in" } }));
+  await page.route("**/api/chat/stream", (route) => route.fulfill({ status: 502, json: { error: "not signed in" } }));
   await page.goto("/");
   await page.locator("#message-input").fill("Hello");
   await page.keyboard.press("Enter");
@@ -87,7 +90,7 @@ test("attachments can be added, listed, and removed with safe rendering", async 
 
 test("sends attachments with the chat request", async ({ page }) => {
   let body;
-  await page.route("**/api/chat", (route) => {
+  await page.route("**/api/chat/stream", (route) => {
     body = route.request().postDataJSON();
     return route.fulfill({ json: { reply: "ok" } });
   });

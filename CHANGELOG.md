@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Streaming replies with a Stop button, Retry, Copy, and a Sources list built from links in the answer.
+- Warning dialog that offers to mask PPS numbers, IBANs, card numbers and passwords before sending.
+- Topic-based agent and skill routing, tax-year selector, and four new agents and skills: PAYE credits, rental income, capital gains, and VAT.
+- Conversation search, rename, delete, Markdown export, and print/PDF.
+- Planner view with a document checklist, your own dates, and a rate-free gain calculator.
+- Keyboard shortcuts, mobile drawer, PWA manifest, delete-all-data and diagnostics in Settings.
+- `revenue-companion` bin entry, `HOST` env var, and an untested example Dockerfile.
+
 ## 1.0.0
 
 - Local chat UI for GitHub Copilot CLI with Irish Revenue agents and skills loaded automatically.

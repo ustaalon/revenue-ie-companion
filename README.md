@@ -71,6 +71,30 @@ The repository includes `.claude-plugin/plugin.json` and `.mcp.json`. Install or
 
 Other MCP-capable AI clients can use the generic configuration above.
 
+## Features
+
+- Streaming replies with Stop, Retry, Copy, and a Sources list; unofficial-guidance note on every answer.
+- Sensitive-data check (PPS, IBAN, card, password) with a mask-and-send option, run in your browser.
+- Agents are routed by topic: year-end, ROS, employee shares, PAYE credits, rental income, capital gains, VAT.
+- Tax-year selector, conversation search/rename/delete, Markdown export, print to PDF.
+- Planner (`/tools/`): checklist, your own dates, and a gain calculator. It ships no tax rates or deadlines; enter values you have verified on revenue.ie.
+- Shortcuts: `/` focus, `Alt+N` new chat, `?` help, `Esc` stop.
+- Settings: delete all local data and copy diagnostics (no conversation content).
+
+## MCP install snippets
+
+Claude Desktop, Cursor and VS Code use the same server entry (adjust the path):
+
+```json
+{ "mcpServers": { "revenue-companion": { "command": "node", "args": ["C:/dev/revenue-ie/mcp-server.js"] } } }
+```
+
+In VS Code use the key `servers` in `.vscode/mcp.json`.
+
+## Docker (untested example)
+
+`docker build -t revenue-companion .` then `docker run -p 127.0.0.1:3210:3210 revenue-companion`. Copilot CLI must be available and signed in inside the container.
+
 ## Contributing
 
 1. Fork the repository and create a focused branch.
