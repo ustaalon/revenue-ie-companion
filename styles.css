@@ -146,3 +146,12 @@ dialog .dialog-actions, dialog form > div:last-child { display: flex; flex-wrap:
 .starter-prompts { justify-content: center; }
 .starter-prompts button { font-size: .88rem; padding: 7px 14px; }
 .chat-column:not(.empty) .chat-heading { display: none; }
+
+/* Page layout polish */
+.settings-screen .settings-card { width: 100%; max-width: none; box-sizing: border-box; }
+.settings-screen a, .message-bubble a { color: var(--navy); }
+html[data-theme="dark"] .settings-screen a, html[data-theme="dark"] .message-bubble a { color: #7fd6d9; }
+.checklist label { font-size: .9rem; }
+body[data-view="settings"] #export-chat, body[data-view="settings"] #print-chat,
+body[data-view="tools"] #export-chat, body[data-view="tools"] #print-chat { display: none; }
+body[data-view="settings"] .tax-year { display: none; }
