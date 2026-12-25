@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { spawn } = require("child_process");
 const appRoot = path.resolve(__dirname);
 const { contextFiles, root, runCopilot } = require("./copilot-core");
 const port = Number(process.env.PORT || 3210);
@@ -8,6 +9,11 @@ const maxBody = 50 * 1024 * 1024;
 const server = http.createServer((request, response) => {
   if (!isLocalOrigin(request.headers.origin) || !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(request.headers.host || "")) {
     sendJson(response, 403, { error: "Only local access is allowed." });
+    return;
+  }
+
+  if (request.method === "GET" && request.url === "/api/health") {
+    checkCopilot().then((copilot) => sendJson(response, 200, { ok: true, copilot }));
     return;
   }
 
@@ -43,24 +49,26 @@ function handleChat(body, response) {
     .catch((error) => sendJson(response, error.statusCode || 502, { error: error.message }));
 }
 
+const staticFiles = {
+  "/index.html": { file: path.join(appRoot, "index.html"), type: "text/html" },
+  "/app.js": { file: path.join(appRoot, "app.js"), type: "text/javascript" },
+  "/styles.css": { file: path.join(appRoot, "styles.css"), type: "text/css" },
+  "/icon.png": { file: path.join(appRoot, "icon.png"), type: "image/png" }
+};
+
 function serveStatic(request, response) {
   const pathName = request.url.split("?")[0];
   const isChatRoute = pathName.indexOf("/chat/") === 0;
   const requested = pathName === "/" || pathName === "/settings" || pathName === "/settings/" || isChatRoute
     ? "/index.html"
     : pathName;
-  const allowed = ["/index.html", "/app.js", "/styles.css", "/icon.png"];
-  const file = path.resolve(appRoot, "." + requested);
-  if (allowed.indexOf(requested) < 0 || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+  const entry = Object.prototype.hasOwnProperty.call(staticFiles, requested) ? staticFiles[requested] : null;
+  if (!entry || !fs.existsSync(entry.file)) {
     sendJson(response, 404, { error: "Not found." });
     return;
   }
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-  response.writeHead(200, {
-    "Content-Type": types[path.extname(file)] || "application/octet-stream",
-    "Cache-Control": "no-store"
-  });
-  fs.createReadStream(file).pipe(response);
+  response.writeHead(200, { "Content-Type": entry.type, "Cache-Control": "no-store" });
+  fs.createReadStream(entry.file).pipe(response);
 }
 
 function readBody(request) {
@@ -78,6 +86,15 @@ function readBody(request) {
       try { resolve(JSON.parse(data || "{}")); } catch (error) { reject(new Error("Request body must be valid JSON.")); }
     });
     request.on("error", reject);
+  });
+}
+
+function checkCopilot() {
+  if (process.env.REVENUE_COMPANION_SKIP_COPILOT_CHECK) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const child = spawn("copilot", ["--version"], { windowsHide: true });
+    child.on("error", () => resolve(false));
+    child.on("close", (code) => resolve(code === 0));
   });
 }
 

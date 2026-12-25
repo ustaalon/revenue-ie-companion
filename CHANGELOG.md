@@ -7,4 +7,5 @@
 - MCP server (`mcp-server.js`) and Claude plugin metadata.
 - Developer agents `code-reviewer` and `principal-engineer`.
 - Local server restricted to localhost origins and an allowlist of static files.
-- Tests and CI on Linux and Windows, CodeQL, Dependabot, and a security policy.
+- Tests and CI on Linux and Windows, Playwright UI and accessibility tests, Dependabot, and a security policy.
+- Fixed unescaped attachment names in the UI, path handling in the static server, color contrast, and added a Copilot CLI availability banner.

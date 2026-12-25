@@ -77,6 +77,14 @@ test("lists context files", async () => {
   assert.ok(files.some((file) => file.category === "Skill"));
 });
 
+test("health endpoint reports Copilot CLI availability", async () => {
+  const res = await request("GET", "/api/health");
+  assert.equal(res.status, 200);
+  const health = JSON.parse(res.body);
+  assert.equal(health.ok, true);
+  assert.equal(typeof health.copilot, "boolean");
+});
+
 test("chat requires a message", async () => {
   const res = await request("POST", "/api/chat", {
     headers: { "Content-Type": "application/json" },

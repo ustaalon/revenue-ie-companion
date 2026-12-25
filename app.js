@@ -2,7 +2,7 @@
   "use strict";
 
   var storageKey = "copilot-agent-studio-v1";
-  var apiBase = "http://127.0.0.1:3210";
+  var apiBase = window.location.protocol === "file:" ? "http://127.0.0.1:3210" : "";
   var state = loadState();
   var attachments = [];
   var pending = false;
@@ -47,6 +47,16 @@
       });
     });
     routeFromLocation();
+    checkHealth();
+  }
+
+  function checkHealth() {
+    fetch(apiUrl("/api/health")).then(function (response) { return response.json(); }).then(function (health) {
+      var banner = document.getElementById("health-banner");
+      if (!banner || health.copilot) return;
+      banner.textContent = "GitHub Copilot CLI was not found. Install it and sign in (run `copilot` once), then reload this page.";
+      banner.hidden = false;
+    }).catch(function () {});
   }
 
   function initialiseTheme() {
@@ -171,8 +181,7 @@
       attachments: filesForRequest,
       contextFiles: state.contextFiles
     };
-    var endpoints = [apiUrl("/api/chat"), "http://localhost:3210/api/chat"];
-    if (window.location.protocol !== "file:") endpoints.push("/api/chat");
+    var endpoints = [apiUrl("/api/chat")];
     var lastError;
     for (var index = 0; index < endpoints.length; index += 1) {
       try {
@@ -315,11 +324,19 @@
     attachments.forEach(function (file, index) {
       var chip = document.createElement("div");
       chip.className = "attachment-chip";
-      chip.innerHTML = '<span title="' + file.name.replace(/"/g, "&quot;") + '">' + file.name + '</span><button type="button" aria-label="Remove ' + file.name.replace(/"/g, "&quot;") + '">×</button>';
-      chip.querySelector("button").addEventListener("click", function () {
+      var label = document.createElement("span");
+      label.title = file.name;
+      label.textContent = file.name;
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.textContent = "×";
+      remove.addEventListener("click", function () {
         attachments.splice(index, 1);
         renderAttachments();
       });
+      chip.appendChild(label);
+      chip.appendChild(remove);
       target.appendChild(chip);
     });
   }

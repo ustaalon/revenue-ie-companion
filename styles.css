@@ -27,10 +27,10 @@ button { cursor: pointer; }
 .brand strong, .brand span { display: block; }.brand strong { color: white; font-size: .95rem; }.brand span { color: #b7d8d8; font-size: .68rem; }
 .new-chat { width: 100%; padding: 11px 13px; border: 1px solid #4b8587; border-radius: 8px; color: white; background: #0b7073; text-align: left; font-weight: 700; }
 .new-chat span { display: inline-block; margin-right: 7px; color: #fbb816; font-size: 1.2rem; line-height: .8; vertical-align: -1px; }
-.sidebar-section { margin-top: 29px; }.section-label { padding: 0 11px 9px; color: #a7cccc; font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sidebar-section { margin-top: 29px; }.section-label { padding: 0 11px 9px; color: #d0ebeb; font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .nav-item, .conversation-item { display: flex; align-items: center; width: 100%; border: 0; border-radius: 7px; color: #d0e3e3; background: transparent; text-align: left; }
 .nav-item { gap: 10px; padding: 10px 11px; font-size: .88rem; }.nav-item.active { color: white; background: #0b4f52; }.nav-icon { width: 17px; color: #fbb816; text-align: center; }.count { margin-left: auto; color: #b7d8d8; font-size: .72rem; }
-.conversation-section { flex: 1; min-height: 0; overflow-y: auto; }.conversation-item { display: block; overflow: hidden; margin-bottom: 3px; padding: 9px 11px; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }.conversation-item.active { color: #fff; background: #0b7073; }.conversation-item small { display: block; margin-top: 2px; color: #a7cccc; font-size: .66rem; }
+.conversation-section { flex: 1; min-height: 0; overflow-y: auto; }.conversation-item { display: block; overflow: hidden; margin-bottom: 3px; padding: 9px 11px; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }.conversation-item.active { color: #fff; background: #0b7073; }.conversation-item small { display: block; margin-top: 2px; color: #d0ebeb; font-size: .66rem; }
 .sidebar-footer { margin-top: auto; padding: 18px 10px 0; border-top: 1px solid #3a7b7d; }.connection-status { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; color: #c5dddd; font-size: .75rem; }.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbb816; }.status-dot.connected { background: #8bc34a; }.settings-link { display: flex; gap: 9px; padding: 0; border: 0; color: #d0e3e3; background: none; font-size: .77rem; }
 .settings-button { display: flex; gap: 9px; align-items: center; width: 100%; padding: 8px 0; border: 0; color: #d0e3e3; background: transparent; text-align: left; font-size: .77rem; }.settings-button span { color: #fbb816; font-size: .95rem; }
 .main-content { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }.topbar { display: flex; justify-content: space-between; align-items: center; height: 66px; padding: 0 42px; border-bottom: 1px solid var(--line); background: var(--surface); }.breadcrumb { color: var(--faint); font-size: .78rem; }.breadcrumb strong { color: var(--ink); }.crumb-separator { padding: 0 10px; color: #d0d4dd; }.topbar-actions { display: flex; gap: 13px; align-items: center; }.icon-button, .small-icon { border: 0; color: var(--muted); background: transparent; font-size: 1.15rem; }.avatar { width: 30px; height: 30px; border: 0; border-radius: 50%; color: white; background: var(--violet); font-size: .75rem; font-weight: 700; }
@@ -56,3 +56,12 @@ html[data-theme="dark"] .topbar { border-color: var(--line); }
 html[data-theme="dark"] .message-bubble, html[data-theme="dark"] .composer, html[data-theme="dark"] .catalog-card { border-color: var(--line); background: #1b2a31; color: #dbe6ea; }
 html[data-theme="dark"] .composer textarea { color: var(--ink); }
 html[data-theme="dark"] .composer textarea::placeholder { color: #82949e; }
+
+.health-banner { padding: 10px 16px; color: #7a1f1f; background: #fde8e8; border-bottom: 1px solid #f5b5b5; font-size: .8rem; }.health-banner[hidden] { display: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.breadcrumb, .shortcut, .disclaimer { color: var(--muted); }
+.composer textarea::placeholder { color: #6b7480; }
+html[data-theme="dark"] .eyebrow, html[data-theme="dark"] .theme-options button.selected, html[data-theme="dark"] .theme-options button:hover { color: #8fcaf7; }
+html[data-theme="dark"] .secondary-button { color: var(--ink); background: var(--surface); }
+html[data-theme="dark"] .shortcut, html[data-theme="dark"] .disclaimer, html[data-theme="dark"] .breadcrumb { color: var(--muted); }
